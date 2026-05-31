@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Pekerja</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f1ec;--sur:#faf8f5;--sur2:#ede9e2;--bor:#d6d0c6;
+  --txt:#1a1814;--txt2:#6b6760;--txt3:#9b9790;
+  --grn:#2d6a4f;--gl:#d8f3e8;--gd:#52b788;
+  --red:#c1121f;--rl:#fde8ea;
+  --warn:#d4841a;--wl:#fef3e2;
+  --pur:#7b3fa0;--pl:#f3e8ff;
+  --R:12px;--Rs:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:15px}
+header{background:var(--grn);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hi{max-width:680px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between}
+.hb{display:flex;align-items:center;gap:10px}
+.hico{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ht{font-size:15px;font-weight:600}.hs{font-size:11px;opacity:.75}
+.hd{font-size:11px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:16px;font-weight:500;white-space:nowrap}
+.tabs{background:var(--sur);border-bottom:1px solid var(--bor);position:sticky;top:60px;z-index:99}
+.tabs-in{max-width:680px;margin:auto;display:flex}
+.tb{flex:1;padding:12px 6px;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--txt3);border-bottom:2.5px solid transparent;display:flex;align-items:center;justify-content:center;gap:5px}
+.tb.on{color:var(--grn);border-bottom-color:var(--grn)}
+main{max-width:680px;margin:0 auto;padding:18px 14px 60px}
+.tp{display:none}.tp.on{display:block}
+.card{background:var(--sur);border:1px solid var(--bor);border-radius:var(--R);box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);padding:18px;margin-bottom:14px}
+.ct{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--txt2);margin-bottom:12px}
+/* LOADER */
+.spin{width:38px;height:38px;border:3px solid var(--sur2);border-top-color:var(--grn);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* CAMERA */
+#cam-box{display:none}
+.cwrap{position:relative;width:100%;background:#111;border-radius:var(--R);overflow:hidden;aspect-ratio:4/3;max-height:360px}
+#vid{width:100%;height:100%;object-fit:cover;display:block}
+#cv{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.fhint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 12px;border-radius:16px;white-space:nowrap;pointer-events:none}
+.fframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);width:44%;aspect-ratio:3/4;border:2px dashed rgba(255,255,255,.3);border-radius:50% 50% 44% 44%;pointer-events:none}
+#btn-flip{position:absolute;top:9px;right:9px;width:38px;height:38px;background:rgba(0,0,0,.45);color:#fff;border:1.5px solid rgba(255,255,255,.3);border-radius:50%;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#btn-flip:disabled{opacity:.35;cursor:not-allowed}
+/* ABSEN BTN */
+.awrap{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+#btn-abs{width:100%;padding:16px;background:var(--grn);color:#fff;border:none;border-radius:var(--R);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(45,106,79,.3);transition:transform .1s}
+#btn-abs:active:not(:disabled){transform:scale(.98)}
+#btn-abs:disabled{background:var(--sur2);color:var(--txt3);box-shadow:none;cursor:not-allowed}
+/* STATUS */
+#sta{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:var(--Rs);font-size:13px;font-weight:500;padding:10px 14px;text-align:center}
+.si{background:transparent;color:transparent}
+.sok{background:var(--gl);color:#1b4332;border:1px solid #b7e4c7}
+.ser{background:var(--rl);color:#7d0010;border:1px solid #f5c6cb}
+.swn{background:var(--wl);color:#7a4e0a;border:1px solid #fcd68c}
+.sld{background:var(--sur2);color:var(--txt2);border:1px solid var(--bor)}
+/* COUNTER */
+.crow{display:flex;align-items:center;justify-content:space-between;background:var(--gl);border:1px solid #b7e4c7;border-radius:var(--Rs);padding:11px 15px;margin-bottom:14px}
+.cnum{font-size:22px;font-weight:700;color:var(--grn);font-family:'DM Mono',monospace}
+/* LIST */
+.alist{list-style:none;display:flex;flex-direction:column;gap:6px}
+.aitem{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--sur2);border-radius:var(--Rs);font-size:13px}
+.aav{width:28px;height:28px;background:var(--grn);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;flex-shrink:0}
+/* REKAP */
+.rr{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.rl{font-size:13px;font-weight:500;min-width:86px;flex-shrink:0}
+.rm{flex:1;display:flex;align-items:center;gap:5px}
+input.rc{border:1.5px solid var(--bor);border-radius:var(--Rs);padding:7px 9px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--sur);color:var(--txt);outline:none;width:66px}
+input.rc:focus{border-color:var(--grn)}
+.rrt{font-size:11px;color:var(--txt3);white-space:nowrap}
+.rres{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--grn);min-width:84px;text-align:right;flex-shrink:0}
+.raut{background:var(--sur2);border:1.5px solid var(--bor);border-radius:var(--Rs);padding:7px 9px;font-family:'DM Mono',monospace;font-size:13px;color:var(--txt2);width:66px}
+/* LAINNYA/POTONGAN */
+.xr{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+input.xd{flex:1;border:1.5px solid var(--bor);border-radius:var(--Rs);padding:7px 9px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--sur);color:var(--txt);outline:none}
+input.xd:focus{border-color:var(--grn)}
+input.pd:focus{border-color:var(--pur)}
+input.xn{border:1.5px solid var(--bor);border-radius:var(--Rs);padding:7px 9px;font-family:'DM Mono',monospace;font-size:12px;background:var(--sur);color:var(--txt);outline:none;width:98px}
+input.xn:focus{border-color:var(--grn)}
+input.pn{border-color:#d4b8e8}input.pn:focus{border-color:var(--pur)}
+.xres{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--grn);min-width:76px;text-align:right}
+.pres{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--pur);min-width:76px;text-align:right}
+.bdel{background:none;border:1px solid var(--bor);border-radius:5px;width:26px;height:26px;cursor:pointer;color:var(--txt3);font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bdel:hover{background:var(--rl);color:var(--red)}
+.badd{background:none;border:1.5px dashed var(--bor);border-radius:var(--Rs);padding:8px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;width:100%;margin-top:3px}
+.bg{color:var(--grn)}.bg:hover{background:var(--gl);border-color:var(--gd)}
+.bp{color:var(--pur);border-color:#d4b8e8}.bp:hover{background:var(--pl);border-color:var(--pur)}
+.div{height:1px;background:var(--bor);margin:14px 0}
+.str{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:var(--Rs);margin-bottom:7px}
+.stp{background:#edf7f2;border:1px solid #b7e4c7}
+.stm{background:var(--pl);border:1px solid #d4b8e8}
+.slp{font-size:12px;font-weight:500;color:#1b4332}.slm{font-size:12px;font-weight:500;color:var(--pur)}
+.svp{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--grn)}
+.svm{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--pur)}
+.totr{display:flex;align-items:center;justify-content:space-between;background:var(--txt);color:#fff;border-radius:var(--R);padding:16px 18px;margin-top:7px}
+.totl{font-size:13px;font-weight:600}
+.tota{font-family:'DM Mono',monospace;font-size:20px;font-weight:700}
+.bpri{width:100%;padding:14px;background:var(--grn);color:#fff;border:none;border-radius:var(--R);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:7px}
+/* RIWAYAT */
+.ri{border:1px solid var(--bor);border-radius:var(--R);background:var(--sur);overflow:hidden;margin-bottom:9px}
+.rih{display:flex;align-items:center;padding:12px 15px;cursor:pointer;gap:10px}
+.rih:hover{background:var(--sur2)}
+.dba{background:var(--grn);color:#fff;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace;white-space:nowrap}
+.rii{flex:1}.rip{font-size:13px;font-weight:500}.rit{font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace}
+.ric{color:var(--txt3);font-size:15px;transition:transform .2s}
+.ri.op .ric{transform:rotate(180deg)}
+.rib{display:none;padding:0 15px 12px;border-top:1px solid var(--bor)}
+.ri.op .rib{display:block}
+.dr{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--sur2)}
+.dr:last-child{border:none}
+.dl{color:var(--txt2)}.dv{font-family:'DM Mono',monospace;font-weight:500}
+.dv.m{color:var(--pur)}
+.bdr{margin-top:9px;background:none;border:1px solid var(--bor);border-radius:var(--Rs);padding:6px 12px;font-size:11px;color:var(--red);cursor:pointer;font-family:'DM Sans',sans-serif}
+.emp{text-align:center;padding:36px 18px;color:var(--txt3);font-size:13px}
+/* MODAL */
+#mod{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:18px}
+#mod.on{display:flex}
+.mc{background:var(--sur);border-radius:18px;padding:28px 24px;text-align:center;max-width:280px;width:100%;animation:pp .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pp{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.mi{width:58px;height:58px;background:var(--gl);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 13px;font-size:27px}
+.mn{font-family:'DM Mono',monospace;font-size:34px;font-weight:700;color:var(--grn);margin-bottom:3px}
+.bmc{background:var(--grn);color:#fff;border:none;border-radius:var(--R);padding:11px 28px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:14px}
+.bdg{background:var(--gl);color:var(--grn);font-size:11px;font-weight:600;padding:2px 8px;border-radius:14px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+@media(max-width:400px){.rl{min-width:70px}.rres{min-width:70px}.tota{font-size:17px}input.xn{width:82px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hi">
+    <div class="hb">
+      <div class="hico">🌾</div>
+      <div><div class="ht">Absensi Pekerja</div><div class="hs">Deteksi Wajah</div></div>
+    </div>
+    <div class="hd" id="hd"></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-in">
+    <button class="tb on" data-t="abs" onclick="goTab('abs')">📋 Absensi</button>
+    <button class="tb" data-t="rek" onclick="goTab('rek')">💰 Rekap</button>
+    <button class="tb" data-t="riw" onclick="goTab('riw')">📅 Riwayat</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- TAB ABSENSI -->
+<div id="tab-abs" class="tp on">
+  <div class="crow">
+    <div>
+      <div style="font-size:13px;color:#1b4332;font-weight:500">Pekerja absen hari ini</div>
+      <div style="font-size:11px;color:var(--gd)" id="lt">Belum ada absensi</div>
+    </div>
+    <div class="cnum" id="cnt">0</div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div id="ldr" style="padding:36px 18px;text-align:center">
+      <div class="spin"></div>
+      <div style="color:var(--txt2);font-size:14px;font-weight:500">Memuat model wajah…</div>
+      <div style="color:var(--txt3);font-size:11px;margin-top:4px">Perlu internet, ±20 detik pertama kali</div>
+    </div>
+    <div id="cam-box" style="padding:14px">
+      <div class="cwrap">
+        <video id="vid" autoplay playsinline muted></video>
+        <canvas id="cv"></canvas>
+        <div class="fframe"></div>
+        <div class="fhint" id="fh">Posisikan wajah di bingkai</div>
+        <button id="btn-flip" onclick="doFlip()">🔄</button>
+      </div>
+      <div class="awrap">
+        <div id="sta" class="si"> </div>
+        <button id="btn-abs" onclick="doAbsen()">👤 ABSEN SEKARANG</button>
+        <div style="font-size:11px;color:var(--txt3);text-align:center">Klik saat wajah terlihat jelas</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sh">
+      <div class="ct" style="margin-bottom:0">📝 Daftar Absen Hari Ini</div>
+      <span class="bdg" id="bdg">0 orang</span>
+    </div>
+    <ul class="alist" id="alist">
+      <li style="color:var(--txt3);font-size:13px;padding:10px 0;text-align:center">Belum ada absensi hari ini</li>
+    </ul>
+  </div>
+</div>
+
+<!-- TAB REKAP -->
+<div id="tab-rek" class="tp">
+  <div class="card">
+    <div class="ct">💰 Pengeluaran</div>
+    <div class="rr">
+      <div class="rl">Pekerja</div>
+      <div class="rm"><div class="raut" id="rpn">0</div><span style="color:var(--txt3);font-size:12px">×</span><span class="rrt">Rp 65.000</span></div>
+      <div class="rres" id="rpv">Rp 0</div>
+    </div>
+    <div class="rr">
+      <div class="rl">Ngobat</div>
+      <div class="rm"><input type="number" class="rc" id="rng" min="0" value="0" oninput="calc()"><span style="color:var(--txt3);font-size:12px">×</span><span class="rrt">Rp 15.000</span></div>
+      <div class="rres" id="rngv">Rp 0</div>
+    </div>
+    <div class="rr">
+      <div class="rl">Nyangkul</div>
+      <div class="rm"><input type="number" class="rc" id="rny" min="0" value="0" oninput="calc()"><span style="color:var(--txt3);font-size:12px">×</span><span class="rrt">Rp 10.000</span></div>
+      <div class="rres" id="rnyv">Rp 0</div>
+    </div>
+    <div class="rr">
+      <div class="rl">Lembur</div>
+      <div class="rm"><input type="number" class="rc" id="rlb" min="0" value="0" oninput="calc()"><span style="color:var(--txt3);font-size:12px">jam</span><span class="rrt">×Rp10.000</span></div>
+      <div class="rres" id="rlbv">Rp 0</div>
+    </div>
+    <div class="div"></div>
+    <div class="ct">📦 Pengeluaran Lainnya</div>
+    <div id="lcon"></div>
+    <button class="badd bg" onclick="addL()">＋ Tambah Pengeluaran Lainnya</button>
+    <div class="div"></div>
+    <div class="ct">✂️ Potongan / Pengurangan</div>
+    <div style="font-size:11px;color:var(--txt3);margin-bottom:9px">Contoh: pulang setengah hari, dll.</div>
+    <div id="pcon"></div>
+    <button class="badd bp" onclick="addP()">＋ Tambah Potongan</button>
+    <div class="div"></div>
+    <div class="str stp"><span class="slp">Subtotal Pengeluaran</span><span class="svp" id="splus">Rp 0</span></div>
+    <div class="str stm"><span class="slm">Total Potongan</span><span class="svm" id="sminus">− Rp 0</span></div>
+    <div class="totr"><div class="totl">TOTAL BERSIH</div><div class="tota" id="gtot">Rp 0</div></div>
+    <button class="bpri" onclick="simpan()">💾 Simpan Rekap Hari Ini</button>
+  </div>
+</div>
+
+<!-- TAB RIWAYAT -->
+<div id="tab-riw" class="tp">
+  <div class="card">
+    <div class="ct">📅 Riwayat Rekap Harian</div>
+    <div id="rcon"><div class="emp">Belum ada riwayat tersimpan</div></div>
+  </div>
+</div>
+
+</main>
+
+<div id="mod">
+  <div class="mc">
+    <div class="mi">✅</div>
+    <div style="font-size:17px;font-weight:700;margin-bottom:5px">Absensi Berhasil!</div>
+    <div style="font-size:12px;color:var(--txt2);margin-bottom:11px">Wajah terdeteksi dan dicatat</div>
+    <div class="mn" id="mnum">1</div>
+    <div style="font-size:11px;color:var(--txt3)">pekerja absen hari ini</div>
+    <button class="bmc" onclick="closeMod()">Oke</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+// ─── CONFIG ───────────────────────────────────────
+const MURL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
+const THR  = 0.40;   // threshold euclidean distance — 0.40 cukup aman
+const RP=65000, RN=15000, RNY=10000, RL=10000;
+
+// ─── STATE ────────────────────────────────────────
+let ready  = false;   // model sudah load
+let busy   = false;   // sedang proses absen
+let flip   = false;   // sedang ganti kamera
+let cs     = null;    // camera stream
+let cf     = 'environment'; // facing
+let lid=0, pid=0;
+
+// ─── UTILS ────────────────────────────────────────
+function pad(n){return String(n).padStart(2,'0')}
+function tkey(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fdate(k){const[y,m,d]=k.split('-');const mn=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return parseInt(d)+' '+mn[m-1]+' '+y}
+function ftime(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+function frp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
+
+// Header date
+(function(){
+  const d=new Date();
+  const dy=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const mn=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  document.getElementById('hd').textContent=dy[d.getDay()]+', '+d.getDate()+' '+mn[d.getMonth()];
+})();
+
+// ─── STORAGE ──────────────────────────────────────
+function gA(){try{const r=localStorage.getItem('ab_'+tkey());return r?JSON.parse(r):{list:[],desc:[]}}catch{return{list:[],desc:[]}}}
+function sA(d){localStorage.setItem('ab_'+tkey(),JSON.stringify(d))}
+function gR(){try{const r=localStorage.getItem('riw');return r?JSON.parse(r):[]}catch{return[]}}
+function sR(d){localStorage.setItem('riw',JSON.stringify(d))}
+function gRek(){try{const r=localStorage.getItem('rek_'+tkey());return r?JSON.parse(r):null}catch{return null}}
+
+// ─── TABS ─────────────────────────────────────────
+function goTab(name){
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+name).classList.add('on');
+  document.querySelector('[data-t="'+name+'"]').classList.add('on');
+  if(name==='riw')renderRiw();
+  if(name==='rek'){loadRek();calc();}
+}
+
+// ─── MODEL LOAD ───────────────────────────────────
+async function initModels(){
+  const el=document.getElementById('ldr');
+  try{
+    // Timeout 30 detik
+    const tout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('Koneksi lambat. Coba lagi.')),30000));
+    await Promise.race([
+      Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MURL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MURL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MURL)
+      ]),
+      tout
+    ]);
+    ready=true;
+    await startCam('environment');
+  }catch(e){
+    el.innerHTML='<div style="text-align:center;padding:18px">'+
+      '<div style="font-size:30px;margin-bottom:10px">⚠️</div>'+
+      '<div style="font-weight:600;font-size:14px;margin-bottom:6px">Gagal: '+e.message+'</div>'+
+      '<div style="font-size:11px;color:var(--txt3);margin-bottom:12px">Pastikan internet aktif</div>'+
+      '<button onclick="location.reload()" style="background:var(--grn);color:#fff;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-size:13px">🔄 Coba Lagi</button></div>';
+  }
+}
+
+// ─── CAMERA ───────────────────────────────────────
+async function startCam(f){
+  if(cs){cs.getTracks().forEach(t=>t.stop());cs=null;}
+  cf=f;
+  try{
+    cs=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:f},width:{ideal:320},height:{ideal:240}}
+    });
+    const v=document.getElementById('vid');
+    v.srcObject=cs;
+    v.style.transform=f==='user'?'scaleX(-1)':'none';
+    document.getElementById('cv').style.transform=v.style.transform;
+    await new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true}));
+    document.getElementById('ldr').style.display='none';
+    document.getElementById('cam-box').style.display='block';
+  }catch(e){
+    document.getElementById('ldr').innerHTML=
+      '<div style="text-align:center;padding:18px">'+
+      '<div style="font-size:30px;margin-bottom:10px">📷</div>'+
+      '<div style="font-weight:600;font-size:14px;margin-bottom:6px">Kamera tidak bisa diakses</div>'+
+      '<div style="font-size:11px;color:var(--txt3)">Izinkan kamera di browser lalu muat ulang</div></div>';
+  }
+}
+
+async function doFlip(){
+  if(flip||!ready)return;
+  flip=true;
+  const btn=document.getElementById('btn-flip');
+  btn.disabled=true; btn.textContent='⏳';
+  await startCam(cf==='environment'?'user':'environment');
+  btn.textContent='🔄'; btn.disabled=false; flip=false;
+}
+
+// ─── MATH ─────────────────────────────────────────
+function edist(a,b){
+  // a dan b adalah plain Array
+  let s=0;
+  for(let i=0;i<128;i++){const d=a[i]-b[i];s+=d*d;}
+  return Math.sqrt(s);
+}
+
+// ─── ABSENSI ──────────────────────────────────────
+async function doAbsen(){
+  if(busy||!ready)return;
+  busy=true;
+  const btn=document.getElementById('btn-abs');
+  btn.disabled=true;
+  btn.textContent='⏳ Memproses...';
+
+  try{
+    const vid=document.getElementById('vid');
+    const opts=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.5});
+
+    setSta('sld','🔍 Mendeteksi wajah...');
+
+    // Deteksi wajah + landmark + descriptor dalam 1 call
+    const det=await faceapi
+      .detectSingleFace(vid,opts)
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    if(!det){
+      setSta('ser','❌ Wajah tidak terdeteksi. Posisikan wajah lebih dekat ke kamera.');
+      return;
+    }
+
+    // Gambar kotak wajah
+    drawBox(det.detection.box, vid);
+
+    // Konversi descriptor ke plain Array
+    const newD=Array.from(det.descriptor);
+
+    // Cek duplikat
+    const data=gA();
+    for(const stored of data.desc){
+      if(edist(newD,stored)<THR){
+        setSta('swn','⚠️ Wajah ini sudah absen hari ini!');
+        return;
+      }
+    }
+
+    // Simpan
+    const ts=Date.now(), idx=data.list.length+1;
+    data.list.push({idx,time:ts});
+    data.desc.push(newD);
+    sA(data);
+
+    renderList(); updCtr(); syncP();
+    showMod(idx);
+    setSta('sok','✅ Absensi #'+idx+' berhasil — '+ftime(ts));
+
+  }catch(e){
+    setSta('ser','❌ Error: '+e.message);
+  }finally{
+    // SELALU reset — inilah kunci multi-orang bisa absen
+    busy=false;
+    btn.disabled=false;
+    btn.textContent='👤 ABSEN SEKARANG';
+  }
+}
+
+function drawBox(box, vid){
+  const cv=document.getElementById('cv');
+  cv.width=vid.videoWidth||320;
+  cv.height=vid.videoHeight||240;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle='#52b788'; ctx.lineWidth=3;
+  ctx.strokeRect(box.x,box.y,box.width,box.height);
+  ctx.fillStyle='rgba(82,183,136,0.1)';
+  ctx.fillRect(box.x,box.y,box.width,box.height);
+  // Hapus kotak setelah 2 detik
+  setTimeout(()=>ctx.clearRect(0,0,cv.width,cv.height),2000);
+}
+
+function setSta(cls,msg){
+  const el=document.getElementById('sta');
+  el.className=cls; el.textContent=msg;
+  if(cls==='sok'||cls==='ser'||cls==='swn')
+    setTimeout(()=>{el.className='si';el.textContent=' ';},4000);
+}
+
+// ─── LIST & COUNTER ───────────────────────────────
+function renderList(){
+  const d=gA(), ul=document.getElementById('alist');
+  if(!d.list.length){
+    ul.innerHTML='<li style="color:var(--txt3);font-size:13px;padding:10px 0;text-align:center">Belum ada absensi hari ini</li>';
+    return;
+  }
+  ul.innerHTML=d.list.slice().reverse().map(it=>
+    '<li class="aitem">'+
+    '<div class="aav">'+it.idx+'</div>'+
+    '<div style="font-weight:500;flex:1">Pekerja #'+it.idx+'</div>'+
+    '<div style="font-family:DM Mono,monospace;font-size:11px;color:var(--txt3)">'+ftime(it.time)+'</div>'+
+    '</li>'
+  ).join('');
+}
+
+function updCtr(){
+  const d=gA(), n=d.list.length;
+  document.getElementById('cnt').textContent=n;
+  document.getElementById('bdg').textContent=n+' orang';
+  if(n>0)document.getElementById('lt').textContent='Terakhir: '+ftime(d.list[n-1].time);
+}
+
+// ─── MODAL ────────────────────────────────────────
+function showMod(n){document.getElementById('mnum').textContent=n;document.getElementById('mod').classList.add('on')}
+function closeMod(){document.getElementById('mod').classList.remove('on')}
+
+// ─── REKAP ────────────────────────────────────────
+function syncP(){
+  const n=gA().list.length;
+  document.getElementById('rpn').textContent=n;
+  document.getElementById('rpv').textContent=frp(n*RP);
+  calc();
+}
+function calc(){
+  const p=gA().list.length*RP;
+  const ng=(parseInt(document.getElementById('rng')?.value)||0)*RN;
+  const ny=(parseInt(document.getElementById('rny')?.value)||0)*RNY;
+  const lb=(parseInt(document.getElementById('rlb')?.value)||0)*RL;
+  document.getElementById('rpn').textContent=gA().list.length;
+  document.getElementById('rpv').textContent=frp(p);
+  document.getElementById('rngv').textContent=frp(ng);
+  document.getElementById('rnyv').textContent=frp(ny);
+  document.getElementById('rlbv').textContent=frp(lb);
+  let lt=0;
+  document.querySelectorAll('.xr.xl').forEach(r=>{
+    const v=parseInt(r.querySelector('.xn')?.value)||0;
+    r.querySelector('.xres').textContent=frp(v);lt+=v;
+  });
+  let pt=0;
+  document.querySelectorAll('.xr.xp').forEach(r=>{
+    const v=parseInt(r.querySelector('.xn')?.value)||0;
+    r.querySelector('.pres').textContent='− '+frp(v);pt+=v;
+  });
+  const sub=p+ng+ny+lb+lt;
+  document.getElementById('splus').textContent=frp(sub);
+  document.getElementById('sminus').textContent='− '+frp(pt);
+  document.getElementById('gtot').textContent=frp(Math.max(0,sub-pt));
+}
+function addL(){
+  const id='l'+(++lid), row=document.createElement('div');
+  row.className='xr xl'; row.id=id;
+  row.innerHTML='<input type="text" class="xd" placeholder="Keterangan…" oninput="calc()">'+
+    '<input type="number" class="xn" min="0" placeholder="0" oninput="calc()">'+
+    '<div class="xres">Rp 0</div>'+
+    '<button class="bdel" onclick="delR(\''+id+'\')">✕</button>';
+  document.getElementById('lcon').appendChild(row);calc();
+}
+function addP(){
+  const id='p'+(++pid), row=document.createElement('div');
+  row.className='xr xp'; row.id=id;
+  row.innerHTML='<input type="text" class="xd pd" placeholder="Keterangan potongan…" oninput="calc()">'+
+    '<input type="number" class="xn pn" min="0" placeholder="0" oninput="calc()">'+
+    '<div class="pres">− Rp 0</div>'+
+    '<button class="bdel" onclick="delR(\''+id+'\')">✕</button>';
+  document.getElementById('pcon').appendChild(row);calc();
+}
+function delR(id){const el=document.getElementById(id);if(el){el.remove();calc();}}
+function getVals(){
+  const l=[],p=[];
+  document.querySelectorAll('.xr.xl').forEach(r=>{
+    const d=r.querySelector('.xd')?.value||'';
+    const v=parseInt(r.querySelector('.xn')?.value)||0;
+    if(d||v)l.push({d,v});
+  });
+  document.querySelectorAll('.xr.xp').forEach(r=>{
+    const d=r.querySelector('.xd')?.value||'';
+    const v=parseInt(r.querySelector('.xn')?.value)||0;
+    if(d||v)p.push({d,v});
+  });
+  return{
+    pekerja:gA().list.length,
+    ngobat:parseInt(document.getElementById('rng')?.value)||0,
+    nyangkul:parseInt(document.getElementById('rny')?.value)||0,
+    lembur:parseInt(document.getElementById('rlb')?.value)||0,
+    lainnya:l,potongan:p
+  };
+}
+function simpan(){
+  const v=getVals();
+  const pv=v.pekerja*RP,nv=v.ngobat*RN,nyv=v.nyangkul*RNY,lv=v.lembur*RL;
+  const lt=v.lainnya.reduce((s,i)=>s+i.v,0);
+  const pt=v.potongan.reduce((s,i)=>s+i.v,0);
+  const sub=pv+nv+nyv+lv+lt, grand=Math.max(0,sub-pt);
+  const entry={
+    tgl:tkey(),pekerja:v.pekerja,ngobat:v.ngobat,nyangkul:v.nyangkul,lembur:v.lembur,
+    lainnya:v.lainnya,potongan:v.potongan,sub,pt,total:grand,ts:Date.now()
+  };
+  const riw=gR().filter(r=>r.tgl!==tkey());
+  riw.unshift(entry); sR(riw);
+  localStorage.setItem('rek_'+tkey(),JSON.stringify(entry));
+  alert('✅ Rekap berhasil disimpan!');
+}
+function loadRek(){
+  const s=gRek(); if(!s)return;
+  if(document.getElementById('rng')) document.getElementById('rng').value=s.ngobat||0;
+  if(document.getElementById('rny')) document.getElementById('rny').value=s.nyangkul||0;
+  if(document.getElementById('rlb')) document.getElementById('rlb').value=s.lembur||0;
+  document.getElementById('lcon').innerHTML=''; lid=0;
+  (s.lainnya||[]).forEach(it=>{
+    addL();
+    const rows=document.querySelectorAll('.xr.xl'),last=rows[rows.length-1];
+    if(last){last.querySelector('.xd').value=it.d||'';last.querySelector('.xn').value=it.v||0;}
+  });
+  document.getElementById('pcon').innerHTML=''; pid=0;
+  (s.potongan||[]).forEach(it=>{
+    addP();
+    const rows=document.querySelectorAll('.xr.xp'),last=rows[rows.length-1];
+    if(last){last.querySelector('.xd').value=it.d||'';last.querySelector('.xn').value=it.v||0;}
+  });
+}
+
+// ─── RIWAYAT ──────────────────────────────────────
+function renderRiw(){
+  const riw=gR(), con=document.getElementById('rcon');
+  if(!riw.length){con.innerHTML='<div class="emp">📭 Belum ada riwayat tersimpan</div>';return;}
+  con.innerHTML=riw.map((e,i)=>{
+    const lR=(e.lainnya||[]).map(l=>'<div class="dr"><span class="dl">└ '+(l.d||'Lainnya')+'</span><span class="dv">'+frp(l.v)+'</span></div>').join('');
+    const pR=(e.potongan||[]).map(p=>'<div class="dr"><span class="dl">└ '+(p.d||'Potongan')+'</span><span class="dv m">− '+frp(p.v)+'</span></div>').join('');
+    return '<div class="ri" id="ri'+i+'">'+
+      '<div class="rih" onclick="togRi('+i+')">'+
+      '<div class="dba">'+fdate(e.tgl)+'</div>'+
+      '<div class="rii"><div class="rip">👥 '+e.pekerja+' pekerja</div>'+
+      '<div class="rit">Total: '+frp(e.total)+'</div></div>'+
+      '<span class="ric">▾</span></div>'+
+      '<div class="rib"><div style="height:8px"></div>'+
+      '<div class="dr"><span class="dl">Pekerja ('+e.pekerja+'×Rp65.000)</span><span class="dv">'+frp(e.pekerja*RP)+'</span></div>'+
+      '<div class="dr"><span class="dl">Ngobat ('+e.ngobat+'×Rp15.000)</span><span class="dv">'+frp(e.ngobat*RN)+'</span></div>'+
+      '<div class="dr"><span class="dl">Nyangkul ('+e.nyangkul+'×Rp10.000)</span><span class="dv">'+frp(e.nyangkul*RNY)+'</span></div>'+
+      '<div class="dr"><span class="dl">Lembur ('+e.lembur+' jam×Rp10.000)</span><span class="dv">'+frp(e.lembur*RL)+'</span></div>'+
+      lR+'<div class="dr" style="font-weight:600"><span class="dl">Subtotal</span><span class="dv">'+frp(e.sub||e.total)+'</span></div>'+
+      pR+((e.pt||0)>0?'<div class="dr"><span class="dl">Total Potongan</span><span class="dv m">− '+frp(e.pt)+'</span></div>':'')+
+      '<div class="dr" style="font-weight:700;border-top:1px solid var(--bor);padding-top:5px;margin-top:4px">'+
+      '<span class="dl">TOTAL BERSIH</span><span class="dv" style="color:var(--grn)">'+frp(e.total)+'</span></div>'+
+      '<button class="bdr" onclick="delRi(\''+e.tgl+'\',event)">🗑 Hapus</button>'+
+      '</div></div>';
+  }).join('');
+}
+function togRi(i){document.getElementById('ri'+i).classList.toggle('op')}
+function delRi(tgl,e){
+  e.stopPropagation();
+  if(!confirm('Hapus rekap '+fdate(tgl)+'?'))return;
+  sR(gR().filter(r=>r.tgl!==tgl)); renderRiw();
+}
+
+// ─── START ────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',function(){
+  renderList(); updCtr(); syncP(); initModels();
+});
+</script>
+</body>
+</html>
